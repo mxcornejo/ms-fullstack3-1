@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-MicroservicioApplication<microservicio-tienda>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.tienda.microservicio.MicroservicioApplication",
+      "projectName": "microservicio-tienda",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
