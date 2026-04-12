@@ -65,4 +65,42 @@ public class UsuarioServiceImpl implements UsuarioService {
                 guardado.getUsername(), guardado.getId(), guardado.getRol());
         return guardado;
     }
+
+    @Override
+    public Usuario actualizar(Long id, Usuario datos) {
+        log.info("Actualizando usuario con ID {}", id);
+        Usuario existente = usuarioRepository.findById(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Usuario", id));
+
+        if (!existente.getUsername().equals(datos.getUsername())
+                && usuarioRepository.existsByUsername(datos.getUsername())) {
+            throw new SolicitudInvalidaException("El nombre de usuario '" + datos.getUsername() + "' ya está en uso");
+        }
+        if (!existente.getEmail().equals(datos.getEmail())
+                && usuarioRepository.existsByEmail(datos.getEmail())) {
+            throw new SolicitudInvalidaException("El correo '" + datos.getEmail() + "' ya está registrado");
+        }
+
+        existente.setUsername(datos.getUsername());
+        existente.setEmail(datos.getEmail());
+        if (datos.getRol() != null && !datos.getRol().isBlank()) {
+            existente.setRol(datos.getRol());
+        }
+        if (datos.getPassword() != null && !datos.getPassword().isBlank()) {
+            existente.setPassword(passwordEncoder.encode(datos.getPassword()));
+        }
+        Usuario guardado = usuarioRepository.save(existente);
+        log.info("Usuario ID {} actualizado exitosamente", id);
+        return guardado;
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        log.info("Eliminando usuario con ID {}", id);
+        if (!usuarioRepository.existsById(id)) {
+            throw new RecursoNoEncontradoException("Usuario", id);
+        }
+        usuarioRepository.deleteById(id);
+        log.info("Usuario ID {} eliminado exitosamente", id);
+    }
 }

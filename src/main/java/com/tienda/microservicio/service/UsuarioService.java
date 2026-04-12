@@ -10,4 +10,8 @@ public interface UsuarioService {
     Usuario obtenerPorId(Long id);
 
     Usuario registrar(Usuario usuario);
+
+    Usuario actualizar(Long id, Usuario usuario);
+
+    void eliminar(Long id);
 }
