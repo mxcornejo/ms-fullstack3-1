@@ -87,6 +87,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/catalogo/**").hasRole("ADMIN")
 
                         // Microservicio 1 - Gestión de usuarios: solo ADMIN
+                        // Excepción: un CLIENTE puede actualizar su propio perfil
+                        .requestMatchers(HttpMethod.PUT, "/api/usuarios/{id}").hasAnyRole("ADMIN", "CLIENTE")
                         .requestMatchers("/api/usuarios/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated())

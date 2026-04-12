@@ -62,11 +62,18 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.obtenerPorId(id));
     }
 
-    // Solo ADMIN
+    // ADMIN puede actualizar cualquier usuario; CLIENTE solo puede actualizar su
+    // propio perfil
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> actualizar(@PathVariable Long id,
-            @Valid @RequestBody Usuario usuario) {
+            @Valid @RequestBody Usuario usuario, Principal principal) {
         log.info("PUT /api/usuarios/{} - Actualizando usuario", id);
+        Usuario solicitante = usuarioRepository.findByUsername(principal.getName())
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
+        if (solicitante.getRol().equals("ROLE_CLIENTE") && !solicitante.getId().equals(id)) {
+            log.warn("PUT /api/usuarios/{} - CLIENTE '{}' intentó modificar otro usuario", id, principal.getName());
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
         Usuario actualizado = usuarioService.actualizar(id, usuario);
         log.info("PUT /api/usuarios/{} - Usuario actualizado exitosamente", id);
         return ResponseEntity.ok(actualizado);
