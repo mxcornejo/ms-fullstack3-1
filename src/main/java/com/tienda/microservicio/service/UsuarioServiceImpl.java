@@ -3,6 +3,7 @@ package com.tienda.microservicio.service;
 import com.tienda.microservicio.exception.RecursoNoEncontradoException;
 import com.tienda.microservicio.exception.SolicitudInvalidaException;
 import com.tienda.microservicio.model.Usuario;
+import com.tienda.microservicio.repository.PedidoRepository;
 import com.tienda.microservicio.repository.UsuarioRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,6 +22,9 @@ public class UsuarioServiceImpl implements UsuarioService {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PedidoRepository pedidoRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -100,6 +104,7 @@ public class UsuarioServiceImpl implements UsuarioService {
         if (!usuarioRepository.existsById(id)) {
             throw new RecursoNoEncontradoException("Usuario", id);
         }
+        pedidoRepository.deleteAll(pedidoRepository.findByUsuarioId(id));
         usuarioRepository.deleteById(id);
         log.info("Usuario ID {} eliminado exitosamente", id);
     }
