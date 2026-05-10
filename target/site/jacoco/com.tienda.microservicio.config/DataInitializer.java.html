@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>DataInitializer.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.config</a> &gt; <span class="el_source">DataInitializer.java</span></div><h1>DataInitializer.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.config;
+
+import com.tienda.microservicio.model.Producto;
+import com.tienda.microservicio.model.Usuario;
+import com.tienda.microservicio.repository.ProductoRepository;
+import com.tienda.microservicio.repository.UsuarioRepository;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+/**
+ * Carga datos iniciales en la base de datos si las tablas están vacías.
+ * Usuarios: admin (ROLE_ADMIN) / juan.perez (ROLE_CLIENTE) / maria.gonzalez
+ * (ROLE_CLIENTE)
+ * Productos: 7 artículos de tecnología y gaming.
+ */
+@Configuration
+<span class="nc" id="L22">public class DataInitializer {</span>
+
+    @Bean
+    public CommandLineRunner initData(ProductoRepository productoRepo,
+            UsuarioRepository usuarioRepo,
+            PasswordEncoder passwordEncoder) {
+<span class="nc" id="L28">        return args -&gt; {</span>
+
+            // ── Usuarios iniciales ──────────────────────────────────────────
+<span class="nc bnc" id="L31" title="All 2 branches missed.">            if (usuarioRepo.count() == 0) {</span>
+
+                // Administrador: contraseña &quot;admin123&quot;
+<span class="nc" id="L34">                Usuario admin = new Usuario();</span>
+<span class="nc" id="L35">                admin.setUsername(&quot;admin&quot;);</span>
+<span class="nc" id="L36">                admin.setPassword(passwordEncoder.encode(&quot;admin123&quot;));</span>
+<span class="nc" id="L37">                admin.setRol(&quot;ROLE_ADMIN&quot;);</span>
+<span class="nc" id="L38">                admin.setEmail(&quot;admin@tienda.com&quot;);</span>
+<span class="nc" id="L39">                usuarioRepo.save(admin);</span>
+
+                // Cliente 1: contraseña &quot;cliente123&quot;
+<span class="nc" id="L42">                Usuario cliente1 = new Usuario();</span>
+<span class="nc" id="L43">                cliente1.setUsername(&quot;juan.perez&quot;);</span>
+<span class="nc" id="L44">                cliente1.setPassword(passwordEncoder.encode(&quot;cliente123&quot;));</span>
+<span class="nc" id="L45">                cliente1.setRol(&quot;ROLE_CLIENTE&quot;);</span>
+<span class="nc" id="L46">                cliente1.setEmail(&quot;juan.perez@email.com&quot;);</span>
+<span class="nc" id="L47">                usuarioRepo.save(cliente1);</span>
+
+                // Cliente 2: contraseña &quot;cliente123&quot;
+<span class="nc" id="L50">                Usuario cliente2 = new Usuario();</span>
+<span class="nc" id="L51">                cliente2.setUsername(&quot;maria.gonzalez&quot;);</span>
+<span class="nc" id="L52">                cliente2.setPassword(passwordEncoder.encode(&quot;cliente123&quot;));</span>
+<span class="nc" id="L53">                cliente2.setRol(&quot;ROLE_CLIENTE&quot;);</span>
+<span class="nc" id="L54">                cliente2.setEmail(&quot;maria.gonzalez@email.com&quot;);</span>
+<span class="nc" id="L55">                usuarioRepo.save(cliente2);</span>
+            }
+
+            // ── Productos iniciales (mínimo 5, se cargan 7) ─────────────────
+<span class="nc bnc" id="L59" title="All 2 branches missed.">            if (productoRepo.count() == 0) {</span>
+<span class="nc" id="L60">                List&lt;Producto&gt; productos = List.of(</span>
+<span class="nc" id="L61">                        build(&quot;Laptop Gaming ASUS ROG Strix G16&quot;,</span>
+<span class="nc" id="L62">                                &quot;Laptop para gaming con procesador Intel Core i7-13650HX, 16 GB RAM DDR5, 512 GB SSD NVMe, pantalla 165 Hz&quot;,</span>
+<span class="nc" id="L63">                                new BigDecimal(&quot;1299.99&quot;), 15, &quot;Computación&quot;),</span>
+
+<span class="nc" id="L65">                        build(&quot;Mouse Inalámbrico Logitech MX Master 3S&quot;,</span>
+<span class="nc" id="L66">                                &quot;Mouse ergonómico inalámbrico con sensor de 8 000 DPI, scroll electromagnético y hasta 70 días de batería&quot;,</span>
+<span class="nc" id="L67">                                new BigDecimal(&quot;99.99&quot;), 50, &quot;Periféricos&quot;),</span>
+
+<span class="nc" id="L69">                        build(&quot;Teclado Mecánico Corsair K70 RGB Pro&quot;,</span>
+<span class="nc" id="L70">                                &quot;Teclado mecánico TKL con switches Cherry MX Speed, retroiluminación RGB per-key y reposamuñecas magnético&quot;,</span>
+<span class="nc" id="L71">                                new BigDecimal(&quot;149.99&quot;), 30, &quot;Periféricos&quot;),</span>
+
+<span class="nc" id="L73">                        build(&quot;Monitor 4K Samsung Odyssey G7 32\&quot;&quot;,</span>
+<span class="nc" id="L74">                                &quot;Monitor UHD 4K de 32 pulgadas, panel VA curvo 1000R, 144 Hz, HDR600, FreeSync Premium Pro&quot;,</span>
+<span class="nc" id="L75">                                new BigDecimal(&quot;449.99&quot;), 10, &quot;Monitores&quot;),</span>
+
+<span class="nc" id="L77">                        build(&quot;Audífonos Sony WH-1000XM5&quot;,</span>
+<span class="nc" id="L78">                                &quot;Audífonos inalámbricos over-ear con cancelación de ruido líder en la industria, 30 h de batería, carga rápida&quot;,</span>
+<span class="nc" id="L79">                                new BigDecimal(&quot;379.99&quot;), 25, &quot;Audio&quot;),</span>
+
+<span class="nc" id="L81">                        build(&quot;Silla Gamer DXRacer Formula Series&quot;,</span>
+<span class="nc" id="L82">                                &quot;Silla ergonómica para gaming con respaldo reclinable hasta 135°, cojines lumbar y cervical incluidos, estructura de acero&quot;,</span>
+<span class="nc" id="L83">                                new BigDecimal(&quot;329.99&quot;), 8, &quot;Mobiliario&quot;),</span>
+
+<span class="nc" id="L85">                        build(&quot;Webcam Logitech StreamCam Full HD&quot;,</span>
+<span class="nc" id="L86">                                &quot;Cámara web Full HD 1080p / 60 fps con autoenfoque AI, corrección de iluminación y conexión USB-C&quot;,</span>
+<span class="nc" id="L87">                                new BigDecimal(&quot;149.99&quot;), 40, &quot;Periféricos&quot;));</span>
+<span class="nc" id="L88">                productoRepo.saveAll(productos);</span>
+            }
+<span class="nc" id="L90">        };</span>
+    }
+
+    private Producto build(String nombre, String desc, BigDecimal precio, int stock, String cat) {
+<span class="nc" id="L94">        Producto p = new Producto();</span>
+<span class="nc" id="L95">        p.setNombre(nombre);</span>
+<span class="nc" id="L96">        p.setDescripcion(desc);</span>
+<span class="nc" id="L97">        p.setPrecio(precio);</span>
+<span class="nc" id="L98">        p.setStock(stock);</span>
+<span class="nc" id="L99">        p.setCategoria(cat);</span>
+<span class="nc" id="L100">        return p;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

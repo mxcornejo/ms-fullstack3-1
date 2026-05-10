@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>CatalogoController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.controller</a> &gt; <span class="el_source">CatalogoController.java</span></div><h1>CatalogoController.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.controller;
+
+import com.tienda.microservicio.model.Pedido;
+import com.tienda.microservicio.model.Producto;
+import com.tienda.microservicio.service.PedidoService;
+import com.tienda.microservicio.service.ProductoService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Microservicio 2: Búsqueda, visualización y compra de productos.
+ * Orientado al cliente para explorar el catálogo y realizar compras.
+ */
+@RestController
+@RequestMapping(&quot;/api/catalogo&quot;)
+<span class="fc" id="L23">public class CatalogoController {</span>
+
+<span class="fc" id="L25">    private static final Logger log = LoggerFactory.getLogger(CatalogoController.class);</span>
+
+    @Autowired
+    private ProductoService productoService;
+
+    @Autowired
+    private PedidoService pedidoService;
+
+    // ── Búsqueda y visualización ──────────────────────────────────────────────
+
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Producto&gt;&gt; listarProductos() {
+<span class="fc" id="L37">        log.info(&quot;GET /api/catalogo - Listando productos disponibles&quot;);</span>
+<span class="fc" id="L38">        return ResponseEntity.ok(productoService.obtenerTodos());</span>
+    }
+
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Producto&gt; verProducto(@PathVariable Long id) {
+<span class="fc" id="L43">        log.info(&quot;GET /api/catalogo/{} - Visualizando producto&quot;, id);</span>
+<span class="fc" id="L44">        return ResponseEntity.ok(productoService.obtenerPorId(id));</span>
+    }
+
+    // ── Compra ────────────────────────────────────────────────────────────────
+
+    @PostMapping(&quot;/comprar&quot;)
+    public ResponseEntity&lt;Pedido&gt; comprar(@RequestBody Map&lt;String, Object&gt; body) {
+<span class="fc" id="L51">        Long usuarioId = Long.valueOf(body.get(&quot;usuarioId&quot;).toString());</span>
+<span class="fc" id="L52">        Long productoId = Long.valueOf(body.get(&quot;productoId&quot;).toString());</span>
+<span class="fc" id="L53">        Integer cantidad = Integer.valueOf(body.get(&quot;cantidad&quot;).toString());</span>
+<span class="fc" id="L54">        log.info(&quot;POST /api/catalogo/comprar - usuarioId={}, productoId={}, cantidad={}&quot;,</span>
+<span class="fc" id="L55">                usuarioId, productoId, cantidad);</span>
+<span class="fc" id="L56">        Pedido compra = pedidoService.crear(usuarioId, productoId, cantidad);</span>
+<span class="fc" id="L57">        log.info(&quot;POST /api/catalogo/comprar - Compra registrada con ID {}&quot;, compra.getId());</span>
+<span class="fc" id="L58">        return ResponseEntity.status(HttpStatus.CREATED).body(compra);</span>
+    }
+
+    @GetMapping(&quot;/mis-compras/{usuarioId}&quot;)
+    public ResponseEntity&lt;List&lt;Pedido&gt;&gt; misCompras(@PathVariable Long usuarioId) {
+<span class="fc" id="L63">        log.info(&quot;GET /api/catalogo/mis-compras/{} - Consulta de compras del usuario&quot;, usuarioId);</span>
+<span class="fc" id="L64">        return ResponseEntity.ok(pedidoService.obtenerPorUsuario(usuarioId));</span>
+    }
+
+    // ── Gestión de compras (solo ADMIN) ───────────────────────────────────────
+
+    @GetMapping(&quot;/compras&quot;)
+    public ResponseEntity&lt;List&lt;Pedido&gt;&gt; listarTodasLasCompras() {
+<span class="fc" id="L71">        log.info(&quot;GET /api/catalogo/compras - Listado completo de compras (admin)&quot;);</span>
+<span class="fc" id="L72">        return ResponseEntity.ok(pedidoService.obtenerTodos());</span>
+    }
+
+    @PutMapping(&quot;/compras/{id}/estado&quot;)
+    public ResponseEntity&lt;Pedido&gt; actualizarEstadoCompra(@PathVariable Long id,
+            @RequestBody Map&lt;String, String&gt; body) {
+<span class="fc" id="L78">        String estado = body.get(&quot;estado&quot;);</span>
+<span class="fc" id="L79">        log.info(&quot;PUT /api/catalogo/compras/{}/estado - Nuevo estado: '{}'&quot;, id, estado);</span>
+<span class="fc" id="L80">        Pedido actualizado = pedidoService.actualizarEstado(id, estado);</span>
+<span class="fc" id="L81">        log.info(&quot;PUT /api/catalogo/compras/{}/estado - Estado actualizado exitosamente&quot;, id);</span>
+<span class="fc" id="L82">        return ResponseEntity.ok(actualizado);</span>
+    }
+
+    @DeleteMapping(&quot;/compras/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; cancelarCompra(@PathVariable Long id) {
+<span class="fc" id="L87">        log.info(&quot;DELETE /api/catalogo/compras/{} - Cancelando compra&quot;, id);</span>
+<span class="fc" id="L88">        pedidoService.cancelar(id);</span>
+<span class="fc" id="L89">        log.info(&quot;DELETE /api/catalogo/compras/{} - Compra cancelada exitosamente&quot;, id);</span>
+<span class="fc" id="L90">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

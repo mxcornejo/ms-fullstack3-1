@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.service</a> &gt; <span class="el_source">UsuarioServiceImpl.java</span></div><h1>UsuarioServiceImpl.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.service;
+
+import com.tienda.microservicio.exception.RecursoNoEncontradoException;
+import com.tienda.microservicio.exception.SolicitudInvalidaException;
+import com.tienda.microservicio.model.Usuario;
+import com.tienda.microservicio.repository.PedidoRepository;
+import com.tienda.microservicio.repository.UsuarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+<span class="fc" id="L19">public class UsuarioServiceImpl implements UsuarioService {</span>
+
+<span class="fc" id="L21">    private static final Logger log = LoggerFactory.getLogger(UsuarioServiceImpl.class);</span>
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PedidoRepository pedidoRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;Usuario&gt; obtenerTodos() {
+<span class="fc" id="L35">        log.info(&quot;Consultando listado completo de usuarios&quot;);</span>
+<span class="fc" id="L36">        List&lt;Usuario&gt; lista = usuarioRepository.findAll();</span>
+<span class="fc" id="L37">        log.info(&quot;Se encontraron {} usuarios&quot;, lista.size());</span>
+<span class="fc" id="L38">        return lista;</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Usuario obtenerPorId(Long id) {
+<span class="fc" id="L44">        log.info(&quot;Buscando usuario con ID {}&quot;, id);</span>
+<span class="fc" id="L45">        return usuarioRepository.findById(id)</span>
+<span class="fc" id="L46">                .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L47">                    log.warn(&quot;Usuario con ID {} no encontrado&quot;, id);</span>
+<span class="fc" id="L48">                    return new RecursoNoEncontradoException(&quot;Usuario&quot;, id);</span>
+                });
+    }
+
+    @Override
+    public Usuario registrar(Usuario usuario) {
+<span class="fc" id="L54">        log.info(&quot;Registrando nuevo usuario: '{}'&quot;, usuario.getUsername());</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">        if (usuarioRepository.existsByUsername(usuario.getUsername())) {</span>
+<span class="fc" id="L56">            log.warn(&quot;Username '{}' ya está en uso&quot;, usuario.getUsername());</span>
+<span class="fc" id="L57">            throw new SolicitudInvalidaException(&quot;El nombre de usuario '&quot; + usuario.getUsername() + &quot;' ya está en uso&quot;);</span>
+        }
+<span class="fc bfc" id="L59" title="All 2 branches covered.">        if (usuarioRepository.existsByEmail(usuario.getEmail())) {</span>
+<span class="fc" id="L60">            log.warn(&quot;Email '{}' ya está registrado&quot;, usuario.getEmail());</span>
+<span class="fc" id="L61">            throw new SolicitudInvalidaException(&quot;El correo '&quot; + usuario.getEmail() + &quot;' ya está registrado&quot;);</span>
+        }
+<span class="fc bfc" id="L63" title="All 4 branches covered.">        if (usuario.getRol() == null || usuario.getRol().isBlank()) {</span>
+<span class="fc" id="L64">            usuario.setRol(&quot;ROLE_CLIENTE&quot;);</span>
+        }
+<span class="fc" id="L66">        usuario.setPassword(passwordEncoder.encode(usuario.getPassword()));</span>
+<span class="fc" id="L67">        Usuario guardado = usuarioRepository.save(usuario);</span>
+<span class="fc" id="L68">        log.info(&quot;Usuario '{}' registrado con ID {} y rol {}&quot;,</span>
+<span class="fc" id="L69">                guardado.getUsername(), guardado.getId(), guardado.getRol());</span>
+<span class="fc" id="L70">        return guardado;</span>
+    }
+
+    @Override
+    public Usuario actualizar(Long id, Usuario datos) {
+<span class="fc" id="L75">        log.info(&quot;Actualizando usuario con ID {}&quot;, id);</span>
+<span class="fc" id="L76">        Usuario existente = usuarioRepository.findById(id)</span>
+<span class="fc" id="L77">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;Usuario&quot;, id));</span>
+
+<span class="fc bfc" id="L79" title="All 2 branches covered.">        if (!existente.getUsername().equals(datos.getUsername())</span>
+<span class="fc bfc" id="L80" title="All 2 branches covered.">                &amp;&amp; usuarioRepository.existsByUsername(datos.getUsername())) {</span>
+<span class="fc" id="L81">            throw new SolicitudInvalidaException(&quot;El nombre de usuario '&quot; + datos.getUsername() + &quot;' ya está en uso&quot;);</span>
+        }
+<span class="fc bfc" id="L83" title="All 2 branches covered.">        if (!existente.getEmail().equals(datos.getEmail())</span>
+<span class="fc bfc" id="L84" title="All 2 branches covered.">                &amp;&amp; usuarioRepository.existsByEmail(datos.getEmail())) {</span>
+<span class="fc" id="L85">            throw new SolicitudInvalidaException(&quot;El correo '&quot; + datos.getEmail() + &quot;' ya está registrado&quot;);</span>
+        }
+
+<span class="fc" id="L88">        existente.setUsername(datos.getUsername());</span>
+<span class="fc" id="L89">        existente.setEmail(datos.getEmail());</span>
+<span class="fc bfc" id="L90" title="All 4 branches covered.">        if (datos.getRol() != null &amp;&amp; !datos.getRol().isBlank()) {</span>
+<span class="fc" id="L91">            existente.setRol(datos.getRol());</span>
+        }
+<span class="fc bfc" id="L93" title="All 4 branches covered.">        if (datos.getPassword() != null &amp;&amp; !datos.getPassword().isBlank()) {</span>
+<span class="fc" id="L94">            existente.setPassword(passwordEncoder.encode(datos.getPassword()));</span>
+        }
+<span class="fc" id="L96">        Usuario guardado = usuarioRepository.save(existente);</span>
+<span class="fc" id="L97">        log.info(&quot;Usuario ID {} actualizado exitosamente&quot;, id);</span>
+<span class="fc" id="L98">        return guardado;</span>
+    }
+
+    @Override
+    public void eliminar(Long id) {
+<span class="fc" id="L103">        log.info(&quot;Eliminando usuario con ID {}&quot;, id);</span>
+<span class="fc bfc" id="L104" title="All 2 branches covered.">        if (!usuarioRepository.existsById(id)) {</span>
+<span class="fc" id="L105">            throw new RecursoNoEncontradoException(&quot;Usuario&quot;, id);</span>
+        }
+<span class="fc" id="L107">        pedidoRepository.deleteAll(pedidoRepository.findByUsuarioId(id));</span>
+<span class="fc" id="L108">        usuarioRepository.deleteById(id);</span>
+<span class="fc" id="L109">        log.info(&quot;Usuario ID {} eliminado exitosamente&quot;, id);</span>
+<span class="fc" id="L110">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

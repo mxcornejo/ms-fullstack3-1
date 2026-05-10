@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>UsuarioController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.controller</a> &gt; <span class="el_source">UsuarioController.java</span></div><h1>UsuarioController.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.controller;
+
+import com.tienda.microservicio.model.Usuario;
+import com.tienda.microservicio.repository.UsuarioRepository;
+import com.tienda.microservicio.service.UsuarioService;
+import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.annotation.*;
+
+import java.security.Principal;
+import java.util.List;
+
+@RestController
+@RequestMapping(&quot;/api/usuarios&quot;)
+<span class="fc" id="L20">public class UsuarioController {</span>
+
+<span class="fc" id="L22">    private static final Logger log = LoggerFactory.getLogger(UsuarioController.class);</span>
+
+    @Autowired
+    private UsuarioService usuarioService;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    // Endpoint de autenticación: cualquier usuario autenticado puede llamarlo.
+    // Spring Security verifica las credenciales Basic Auth antes de que llegue
+    // aquí.
+    @GetMapping(&quot;/login&quot;)
+    public ResponseEntity&lt;Usuario&gt; login(Principal principal) {
+<span class="fc" id="L35">        log.info(&quot;GET /api/usuarios/login - Autenticando usuario: '{}'&quot;, principal.getName());</span>
+<span class="fc" id="L36">        Usuario usuario = usuarioRepository.findByUsername(principal.getName())</span>
+<span class="pc" id="L37">                .orElseThrow(() -&gt; new UsernameNotFoundException(&quot;Usuario no encontrado&quot;));</span>
+<span class="fc" id="L38">        return ResponseEntity.ok(usuario);</span>
+    }
+
+    // Endpoint público: registro de nuevos usuarios (CLIENTE por defecto)
+    @PostMapping(&quot;/registro&quot;)
+    public ResponseEntity&lt;Usuario&gt; registrar(@Valid @RequestBody Usuario usuario) {
+<span class="fc" id="L44">        log.info(&quot;POST /api/usuarios/registro - Registrando usuario: '{}'&quot;, usuario.getUsername());</span>
+<span class="fc" id="L45">        Usuario nuevo = usuarioService.registrar(usuario);</span>
+<span class="fc" id="L46">        log.info(&quot;POST /api/usuarios/registro - Usuario '{}' registrado con ID {}&quot;,</span>
+<span class="fc" id="L47">                nuevo.getUsername(), nuevo.getId());</span>
+<span class="fc" id="L48">        return ResponseEntity.status(HttpStatus.CREATED).body(nuevo);</span>
+    }
+
+    // Solo ADMIN
+    @GetMapping
+    public ResponseEntity&lt;List&lt;Usuario&gt;&gt; obtenerTodos() {
+<span class="fc" id="L54">        log.info(&quot;GET /api/usuarios - Listado completo de usuarios&quot;);</span>
+<span class="fc" id="L55">        return ResponseEntity.ok(usuarioService.obtenerTodos());</span>
+    }
+
+    // Solo ADMIN
+    @GetMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; obtenerPorId(@PathVariable Long id) {
+<span class="fc" id="L61">        log.info(&quot;GET /api/usuarios/{} - Solicitud de usuario por ID&quot;, id);</span>
+<span class="fc" id="L62">        return ResponseEntity.ok(usuarioService.obtenerPorId(id));</span>
+    }
+
+    // ADMIN puede actualizar cualquier usuario; CLIENTE solo puede actualizar su
+    // propio perfil
+    @PutMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Usuario&gt; actualizar(@PathVariable Long id,
+            @Valid @RequestBody Usuario usuario, Principal principal) {
+<span class="fc" id="L70">        log.info(&quot;PUT /api/usuarios/{} - Actualizando usuario&quot;, id);</span>
+<span class="fc" id="L71">        Usuario solicitante = usuarioRepository.findByUsername(principal.getName())</span>
+<span class="pc" id="L72">                .orElseThrow(() -&gt; new UsernameNotFoundException(&quot;Usuario no encontrado&quot;));</span>
+<span class="fc bfc" id="L73" title="All 4 branches covered.">        if (solicitante.getRol().equals(&quot;ROLE_CLIENTE&quot;) &amp;&amp; !solicitante.getId().equals(id)) {</span>
+<span class="fc" id="L74">            log.warn(&quot;PUT /api/usuarios/{} - CLIENTE '{}' intentó modificar otro usuario&quot;, id, principal.getName());</span>
+<span class="fc" id="L75">            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();</span>
+        }
+<span class="fc" id="L77">        Usuario actualizado = usuarioService.actualizar(id, usuario);</span>
+<span class="fc" id="L78">        log.info(&quot;PUT /api/usuarios/{} - Usuario actualizado exitosamente&quot;, id);</span>
+<span class="fc" id="L79">        return ResponseEntity.ok(actualizado);</span>
+    }
+
+    // Solo ADMIN
+    @DeleteMapping(&quot;/{id}&quot;)
+    public ResponseEntity&lt;Void&gt; eliminar(@PathVariable Long id) {
+<span class="nc" id="L85">        log.info(&quot;DELETE /api/usuarios/{} - Eliminando usuario&quot;, id);</span>
+<span class="nc" id="L86">        usuarioService.eliminar(id);</span>
+<span class="nc" id="L87">        log.info(&quot;DELETE /api/usuarios/{} - Usuario eliminado exitosamente&quot;, id);</span>
+<span class="nc" id="L88">        return ResponseEntity.noContent().build();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

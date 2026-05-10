@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GlobalExceptionHandler.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.exception</a> &gt; <span class="el_source">GlobalExceptionHandler.java</span></div><h1>GlobalExceptionHandler.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.exception;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+/**
+ * Manejador global de excepciones.
+ * Centraliza las respuestas de error para todos los controladores.
+ */
+@RestControllerAdvice
+<span class="fc" id="L23">public class GlobalExceptionHandler {</span>
+
+<span class="fc" id="L25">    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);</span>
+
+    // ── 404 Not Found ──────────────────────────────────────────────────────────
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleRecursoNoEncontrado(
+            RecursoNoEncontradoException ex) {
+<span class="fc" id="L31">        log.warn(&quot;[404] Recurso no encontrado: {}&quot;, ex.getMessage());</span>
+<span class="fc" id="L32">        return ResponseEntity.status(HttpStatus.NOT_FOUND)</span>
+<span class="fc" id="L33">                .body(errorBody(HttpStatus.NOT_FOUND, ex.getMessage()));</span>
+    }
+
+    // ── 400 Bad Request (negocio) ──────────────────────────────────────────────
+    @ExceptionHandler(SolicitudInvalidaException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleSolicitudInvalida(
+            SolicitudInvalidaException ex) {
+<span class="fc" id="L40">        log.warn(&quot;[400] Solicitud inválida: {}&quot;, ex.getMessage());</span>
+<span class="fc" id="L41">        return ResponseEntity.status(HttpStatus.BAD_REQUEST)</span>
+<span class="fc" id="L42">                .body(errorBody(HttpStatus.BAD_REQUEST, ex.getMessage()));</span>
+    }
+
+    // ── 400 Bad Request (validación Bean Validation @Valid) ────────────────────
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleValidacion(
+            MethodArgumentNotValidException ex) {
+<span class="fc" id="L49">        List&lt;String&gt; errores = ex.getBindingResult().getFieldErrors().stream()</span>
+<span class="fc" id="L50">                .map(FieldError::getDefaultMessage)</span>
+<span class="fc" id="L51">                .collect(Collectors.toList());</span>
+<span class="fc" id="L52">        log.warn(&quot;[400] Error de validación: {}&quot;, errores);</span>
+
+<span class="fc" id="L54">        Map&lt;String, Object&gt; body = errorBody(HttpStatus.BAD_REQUEST, &quot;Error de validación en los campos&quot;);</span>
+<span class="fc" id="L55">        body.put(&quot;errores&quot;, errores);</span>
+<span class="fc" id="L56">        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);</span>
+    }
+
+    // ── 500 Internal Server Error (otros) ──────────────────────────────────────
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;Map&lt;String, Object&gt;&gt; handleGeneral(Exception ex) {
+<span class="fc" id="L62">        log.error(&quot;[500] Error interno no controlado&quot;, ex);</span>
+<span class="fc" id="L63">        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)</span>
+<span class="fc" id="L64">                .body(errorBody(HttpStatus.INTERNAL_SERVER_ERROR,</span>
+<span class="fc" id="L65">                        &quot;Error interno del servidor. Contacte al administrador.&quot;));</span>
+    }
+
+    // ── Helper ─────────────────────────────────────────────────────────────────
+    private Map&lt;String, Object&gt; errorBody(HttpStatus status, String mensaje) {
+<span class="fc" id="L70">        Map&lt;String, Object&gt; body = new LinkedHashMap&lt;&gt;();</span>
+<span class="fc" id="L71">        body.put(&quot;timestamp&quot;, LocalDateTime.now().toString());</span>
+<span class="fc" id="L72">        body.put(&quot;status&quot;, status.value());</span>
+<span class="fc" id="L73">        body.put(&quot;error&quot;, status.getReasonPhrase());</span>
+<span class="fc" id="L74">        body.put(&quot;mensaje&quot;, mensaje);</span>
+<span class="fc" id="L75">        return body;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

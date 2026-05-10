@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Usuario.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.model</a> &gt; <span class="el_source">Usuario.java</span></div><h1>Usuario.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.model;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+
+@Entity
+@Table(name = &quot;USUARIOS&quot;)
+public class Usuario {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;usuario_seq&quot;)
+    @SequenceGenerator(name = &quot;usuario_seq&quot;, sequenceName = &quot;USUARIO_SEQ&quot;, allocationSize = 1)
+    private Long id;
+
+    @NotBlank(message = &quot;El nombre de usuario no puede estar vacío&quot;)
+    @Size(max = 100, message = &quot;El nombre de usuario no puede superar 100 caracteres&quot;)
+    @Column(name = &quot;USERNAME&quot;, nullable = false, unique = true, length = 100)
+    private String username;
+
+    // Solo se incluye en deserialización (escritura); nunca se serializa en
+    // respuestas
+    @NotBlank(message = &quot;La contraseña no puede estar vacía&quot;)
+    @Column(name = &quot;PASSWORD&quot;, nullable = false, length = 255)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String password;
+
+    @NotBlank(message = &quot;El rol no puede estar vacío&quot;)
+    @Column(name = &quot;ROL&quot;, nullable = false, length = 50)
+    private String rol; // ROLE_ADMIN | ROLE_CLIENTE
+
+    @NotBlank(message = &quot;El correo no puede estar vacío&quot;)
+    @Email(message = &quot;Formato de correo inválido&quot;)
+    @Column(name = &quot;EMAIL&quot;, nullable = false, unique = true, length = 150)
+    private String email;
+
+<span class="fc" id="L37">    public Usuario() {</span>
+<span class="fc" id="L38">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L41">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L45">        this.id = id;</span>
+<span class="fc" id="L46">    }</span>
+
+    public String getUsername() {
+<span class="fc" id="L49">        return username;</span>
+    }
+
+    public void setUsername(String username) {
+<span class="fc" id="L53">        this.username = username;</span>
+<span class="fc" id="L54">    }</span>
+
+    public String getPassword() {
+<span class="fc" id="L57">        return password;</span>
+    }
+
+    public void setPassword(String password) {
+<span class="fc" id="L61">        this.password = password;</span>
+<span class="fc" id="L62">    }</span>
+
+    public String getRol() {
+<span class="fc" id="L65">        return rol;</span>
+    }
+
+    public void setRol(String rol) {
+<span class="fc" id="L69">        this.rol = rol;</span>
+<span class="fc" id="L70">    }</span>
+
+    public String getEmail() {
+<span class="fc" id="L73">        return email;</span>
+    }
+
+    public void setEmail(String email) {
+<span class="fc" id="L77">        this.email = email;</span>
+<span class="fc" id="L78">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

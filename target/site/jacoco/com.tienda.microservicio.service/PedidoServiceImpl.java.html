@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PedidoServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.service</a> &gt; <span class="el_source">PedidoServiceImpl.java</span></div><h1>PedidoServiceImpl.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.service;
+
+import com.tienda.microservicio.exception.RecursoNoEncontradoException;
+import com.tienda.microservicio.exception.SolicitudInvalidaException;
+import com.tienda.microservicio.model.Pedido;
+import com.tienda.microservicio.model.Producto;
+import com.tienda.microservicio.model.Usuario;
+import com.tienda.microservicio.repository.PedidoRepository;
+import com.tienda.microservicio.repository.ProductoRepository;
+import com.tienda.microservicio.repository.UsuarioRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@Transactional
+<span class="fc" id="L23">public class PedidoServiceImpl implements PedidoService {</span>
+
+<span class="fc" id="L25">    private static final Logger log = LoggerFactory.getLogger(PedidoServiceImpl.class);</span>
+
+    @Autowired
+    private PedidoRepository pedidoRepository;
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;Pedido&gt; obtenerTodos() {
+<span class="fc" id="L39">        log.info(&quot;Consultando listado completo de pedidos&quot;);</span>
+<span class="fc" id="L40">        List&lt;Pedido&gt; lista = pedidoRepository.findAll();</span>
+<span class="fc" id="L41">        log.info(&quot;Se encontraron {} pedidos&quot;, lista.size());</span>
+<span class="fc" id="L42">        return lista;</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Pedido obtenerPorId(Long id) {
+<span class="fc" id="L48">        log.info(&quot;Buscando pedido con ID {}&quot;, id);</span>
+<span class="fc" id="L49">        return pedidoRepository.findById(id)</span>
+<span class="fc" id="L50">                .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L51">                    log.warn(&quot;Pedido con ID {} no encontrado&quot;, id);</span>
+<span class="fc" id="L52">                    return new RecursoNoEncontradoException(&quot;Pedido&quot;, id);</span>
+                });
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;Pedido&gt; obtenerPorUsuario(Long usuarioId) {
+<span class="fc" id="L59">        log.info(&quot;Consultando pedidos del usuario ID {}&quot;, usuarioId);</span>
+<span class="fc" id="L60">        List&lt;Pedido&gt; lista = pedidoRepository.findByUsuarioId(usuarioId);</span>
+<span class="fc" id="L61">        log.info(&quot;Se encontraron {} pedidos para el usuario ID {}&quot;, lista.size(), usuarioId);</span>
+<span class="fc" id="L62">        return lista;</span>
+    }
+
+    @Override
+    public Pedido crear(Long usuarioId, Long productoId, Integer cantidad) {
+<span class="fc" id="L67">        log.info(&quot;Creando pedido: usuarioId={}, productoId={}, cantidad={}&quot;, usuarioId, productoId, cantidad);</span>
+
+<span class="fc" id="L69">        Usuario usuario = usuarioRepository.findById(usuarioId)</span>
+<span class="fc" id="L70">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;Usuario&quot;, usuarioId));</span>
+
+<span class="fc" id="L72">        Producto producto = productoRepository.findById(productoId)</span>
+<span class="fc" id="L73">                .orElseThrow(() -&gt; new RecursoNoEncontradoException(&quot;Producto&quot;, productoId));</span>
+
+<span class="fc bfc" id="L75" title="All 2 branches covered.">        if (producto.getStock() &lt; cantidad) {</span>
+<span class="fc" id="L76">            log.warn(&quot;Stock insuficiente para producto '{}': disponible={}, solicitado={}&quot;,</span>
+<span class="fc" id="L77">                    producto.getNombre(), producto.getStock(), cantidad);</span>
+<span class="fc" id="L78">            throw new SolicitudInvalidaException(</span>
+<span class="fc" id="L79">                    &quot;Stock insuficiente para '&quot; + producto.getNombre() + &quot;'. Disponible: &quot; + producto.getStock());</span>
+        }
+
+<span class="fc" id="L82">        producto.setStock(producto.getStock() - cantidad);</span>
+<span class="fc" id="L83">        productoRepository.save(producto);</span>
+
+<span class="fc" id="L85">        Pedido pedido = new Pedido();</span>
+<span class="fc" id="L86">        pedido.setUsuario(usuario);</span>
+<span class="fc" id="L87">        pedido.setProducto(producto);</span>
+<span class="fc" id="L88">        pedido.setCantidad(cantidad);</span>
+<span class="fc" id="L89">        pedido.setTotal(producto.getPrecio().multiply(BigDecimal.valueOf(cantidad)));</span>
+<span class="fc" id="L90">        pedido.setEstado(&quot;PENDIENTE&quot;);</span>
+<span class="fc" id="L91">        pedido.setFechaPedido(LocalDateTime.now());</span>
+
+<span class="fc" id="L93">        Pedido guardado = pedidoRepository.save(pedido);</span>
+<span class="fc" id="L94">        log.info(&quot;Pedido creado exitosamente con ID {}, total={}&quot;, guardado.getId(), guardado.getTotal());</span>
+<span class="fc" id="L95">        return guardado;</span>
+    }
+
+    @Override
+    public Pedido actualizarEstado(Long id, String estado) {
+<span class="fc" id="L100">        log.info(&quot;Actualizando estado del pedido ID {} a '{}'&quot;, id, estado);</span>
+<span class="fc" id="L101">        Pedido pedido = obtenerPorId(id);</span>
+<span class="fc" id="L102">        pedido.setEstado(estado);</span>
+<span class="fc" id="L103">        Pedido actualizado = pedidoRepository.save(pedido);</span>
+<span class="fc" id="L104">        log.info(&quot;Estado del pedido ID {} actualizado a '{}'&quot;, id, estado);</span>
+<span class="fc" id="L105">        return actualizado;</span>
+    }
+
+    @Override
+    public void cancelar(Long id) {
+<span class="fc" id="L110">        log.info(&quot;Cancelando pedido con ID {}&quot;, id);</span>
+<span class="fc" id="L111">        Pedido pedido = obtenerPorId(id);</span>
+<span class="fc" id="L112">        Producto producto = pedido.getProducto();</span>
+<span class="fc" id="L113">        producto.setStock(producto.getStock() + pedido.getCantidad());</span>
+<span class="fc" id="L114">        productoRepository.save(producto);</span>
+<span class="fc" id="L115">        pedidoRepository.deleteById(id);</span>
+<span class="fc" id="L116">        log.info(&quot;Pedido ID {} cancelado; stock de '{}' restaurado a {}&quot;,</span>
+<span class="fc" id="L117">                id, producto.getNombre(), producto.getStock());</span>
+<span class="fc" id="L118">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

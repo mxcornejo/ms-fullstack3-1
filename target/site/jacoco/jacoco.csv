@@ -1,0 +1,16 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+microservicio-tienda,com.tienda.microservicio.service,UsuarioServiceImpl,0,264,0,26,0,50,0,22,0,9
+microservicio-tienda,com.tienda.microservicio.service,ProductoServiceImpl,0,120,0,0,0,30,0,8,0,8
+microservicio-tienda,com.tienda.microservicio.service,PedidoServiceImpl,0,277,0,2,0,52,0,12,0,11
+microservicio-tienda,com.tienda.microservicio,MicroservicioApplication,5,3,0,0,2,1,1,1,1,1
+microservicio-tienda,com.tienda.microservicio.exception,SolicitudInvalidaException,0,4,0,0,0,2,0,1,0,1
+microservicio-tienda,com.tienda.microservicio.exception,RecursoNoEncontradoException,0,11,0,0,0,4,0,2,0,2
+microservicio-tienda,com.tienda.microservicio.exception,GlobalExceptionHandler,0,106,0,0,0,25,0,7,0,7
+microservicio-tienda,com.tienda.microservicio.controller,ProductoController,0,77,0,0,0,18,0,7,0,7
+microservicio-tienda,com.tienda.microservicio.controller,UsuarioController,25,110,0,4,4,24,3,9,3,7
+microservicio-tienda,com.tienda.microservicio.controller,CatalogoController,0,133,0,0,0,27,0,9,0,9
+microservicio-tienda,com.tienda.microservicio.model,Pedido,0,58,0,0,0,25,0,15,0,15
+microservicio-tienda,com.tienda.microservicio.model,Producto,0,45,0,0,0,20,0,13,0,13
+microservicio-tienda,com.tienda.microservicio.model,Usuario,0,38,0,0,0,17,0,11,0,11
+microservicio-tienda,com.tienda.microservicio.config,SecurityConfig,29,265,0,0,7,34,2,9,2,9
+microservicio-tienda,com.tienda.microservicio.config,DataInitializer,184,0,4,0,53,0,6,0,4,0

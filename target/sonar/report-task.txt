@@ -1,0 +1,6 @@
+projectKey=fullstack3-ms1
+serverUrl=http://localhost:9000
+serverVersion=26.4.0.121862
+dashboardUrl=http://localhost:9000/dashboard?id=fullstack3-ms1
+ceTaskId=b12414dd-82be-4ab4-91d8-6a4dc5ec7f06
+ceTaskUrl=http://localhost:9000/api/ce/task?id=b12414dd-82be-4ab4-91d8-6a4dc5ec7f06

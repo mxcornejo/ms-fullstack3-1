@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ProductoServiceImpl.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.service</a> &gt; <span class="el_source">ProductoServiceImpl.java</span></div><h1>ProductoServiceImpl.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.service;
+
+import com.tienda.microservicio.exception.RecursoNoEncontradoException;
+import com.tienda.microservicio.model.Producto;
+import com.tienda.microservicio.repository.ProductoRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+
+@Service
+@Transactional
+<span class="fc" id="L16">public class ProductoServiceImpl implements ProductoService {</span>
+
+<span class="fc" id="L18">    private static final Logger log = LoggerFactory.getLogger(ProductoServiceImpl.class);</span>
+
+    @Autowired
+    private ProductoRepository productoRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List&lt;Producto&gt; obtenerTodos() {
+<span class="fc" id="L26">        log.info(&quot;Consultando listado completo de productos&quot;);</span>
+<span class="fc" id="L27">        List&lt;Producto&gt; lista = productoRepository.findAll();</span>
+<span class="fc" id="L28">        log.info(&quot;Se encontraron {} productos&quot;, lista.size());</span>
+<span class="fc" id="L29">        return lista;</span>
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Producto obtenerPorId(Long id) {
+<span class="fc" id="L35">        log.info(&quot;Buscando producto con ID {}&quot;, id);</span>
+<span class="fc" id="L36">        return productoRepository.findById(id)</span>
+<span class="fc" id="L37">                .orElseThrow(() -&gt; {</span>
+<span class="fc" id="L38">                    log.warn(&quot;Producto con ID {} no encontrado&quot;, id);</span>
+<span class="fc" id="L39">                    return new RecursoNoEncontradoException(&quot;Producto&quot;, id);</span>
+                });
+    }
+
+    @Override
+    public Producto guardar(Producto producto) {
+<span class="fc" id="L45">        log.info(&quot;Creando nuevo producto: '{}'&quot;, producto.getNombre());</span>
+<span class="fc" id="L46">        Producto guardado = productoRepository.save(producto);</span>
+<span class="fc" id="L47">        log.info(&quot;Producto creado exitosamente con ID {}&quot;, guardado.getId());</span>
+<span class="fc" id="L48">        return guardado;</span>
+    }
+
+    @Override
+    public Producto actualizar(Long id, Producto producto) {
+<span class="fc" id="L53">        log.info(&quot;Actualizando producto con ID {}&quot;, id);</span>
+<span class="fc" id="L54">        Producto existente = obtenerPorId(id);</span>
+<span class="fc" id="L55">        existente.setNombre(producto.getNombre());</span>
+<span class="fc" id="L56">        existente.setDescripcion(producto.getDescripcion());</span>
+<span class="fc" id="L57">        existente.setPrecio(producto.getPrecio());</span>
+<span class="fc" id="L58">        existente.setStock(producto.getStock());</span>
+<span class="fc" id="L59">        existente.setCategoria(producto.getCategoria());</span>
+<span class="fc" id="L60">        Producto actualizado = productoRepository.save(existente);</span>
+<span class="fc" id="L61">        log.info(&quot;Producto con ID {} actualizado exitosamente&quot;, id);</span>
+<span class="fc" id="L62">        return actualizado;</span>
+    }
+
+    @Override
+    public void eliminar(Long id) {
+<span class="fc" id="L67">        log.info(&quot;Eliminando producto con ID {}&quot;, id);</span>
+<span class="fc" id="L68">        obtenerPorId(id);</span>
+<span class="fc" id="L69">        productoRepository.deleteById(id);</span>
+<span class="fc" id="L70">        log.info(&quot;Producto con ID {} eliminado exitosamente&quot;, id);</span>
+<span class="fc" id="L71">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>

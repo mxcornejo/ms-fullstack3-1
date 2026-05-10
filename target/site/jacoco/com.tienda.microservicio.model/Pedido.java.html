@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="es"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Pedido.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">microservicio-tienda</a> &gt; <a href="index.source.html" class="el_package">com.tienda.microservicio.model</a> &gt; <span class="el_source">Pedido.java</span></div><h1>Pedido.java</h1><pre class="source lang-java linenums">package com.tienda.microservicio.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;PEDIDOS&quot;)
+public class Pedido {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = &quot;pedido_seq&quot;)
+    @SequenceGenerator(name = &quot;pedido_seq&quot;, sequenceName = &quot;PEDIDO_SEQ&quot;, allocationSize = 1)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;USUARIO_ID&quot;, nullable = false)
+    private Usuario usuario;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = &quot;PRODUCTO_ID&quot;, nullable = false)
+    private Producto producto;
+
+    @NotNull(message = &quot;La cantidad es obligatoria&quot;)
+    @Min(value = 1, message = &quot;La cantidad debe ser al menos 1&quot;)
+    @Column(name = &quot;CANTIDAD&quot;, nullable = false)
+    private Integer cantidad;
+
+    @Column(name = &quot;TOTAL&quot;, nullable = false, precision = 10, scale = 2)
+    private BigDecimal total;
+
+    // PENDIENTE | PROCESANDO | ENVIADO | ENTREGADO | CANCELADO
+    @Column(name = &quot;ESTADO&quot;, nullable = false, length = 50)
+    private String estado;
+
+    @Column(name = &quot;FECHA_PEDIDO&quot;, nullable = false)
+    private LocalDateTime fechaPedido;
+
+<span class="fc" id="L40">    public Pedido() {</span>
+<span class="fc" id="L41">        this.estado = &quot;PENDIENTE&quot;;</span>
+<span class="fc" id="L42">        this.fechaPedido = LocalDateTime.now();</span>
+<span class="fc" id="L43">    }</span>
+
+    public Long getId() {
+<span class="fc" id="L46">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L50">        this.id = id;</span>
+<span class="fc" id="L51">    }</span>
+
+    public Usuario getUsuario() {
+<span class="fc" id="L54">        return usuario;</span>
+    }
+
+    public void setUsuario(Usuario usuario) {
+<span class="fc" id="L58">        this.usuario = usuario;</span>
+<span class="fc" id="L59">    }</span>
+
+    public Producto getProducto() {
+<span class="fc" id="L62">        return producto;</span>
+    }
+
+    public void setProducto(Producto producto) {
+<span class="fc" id="L66">        this.producto = producto;</span>
+<span class="fc" id="L67">    }</span>
+
+    public Integer getCantidad() {
+<span class="fc" id="L70">        return cantidad;</span>
+    }
+
+    public void setCantidad(Integer cantidad) {
+<span class="fc" id="L74">        this.cantidad = cantidad;</span>
+<span class="fc" id="L75">    }</span>
+
+    public BigDecimal getTotal() {
+<span class="fc" id="L78">        return total;</span>
+    }
+
+    public void setTotal(BigDecimal total) {
+<span class="fc" id="L82">        this.total = total;</span>
+<span class="fc" id="L83">    }</span>
+
+    public String getEstado() {
+<span class="fc" id="L86">        return estado;</span>
+    }
+
+    public void setEstado(String estado) {
+<span class="fc" id="L90">        this.estado = estado;</span>
+<span class="fc" id="L91">    }</span>
+
+    public LocalDateTime getFechaPedido() {
+<span class="fc" id="L94">        return fechaPedido;</span>
+    }
+
+    public void setFechaPedido(LocalDateTime fechaPedido) {
+<span class="fc" id="L98">        this.fechaPedido = fechaPedido;</span>
+<span class="fc" id="L99">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.11.202310140853</span></div></body></html>
